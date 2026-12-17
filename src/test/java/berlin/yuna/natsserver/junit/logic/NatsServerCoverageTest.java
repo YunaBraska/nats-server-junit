@@ -1,14 +1,17 @@
 package berlin.yuna.natsserver.junit.logic;
 
 import berlin.yuna.natsserver.junit.model.annotation.JUnitNatsServer;
+import berlin.yuna.natsserver.logic.Nats;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Objects;
 
 import static berlin.yuna.natsserver.config.NatsConfig.NET;
+import static berlin.yuna.natsserver.config.NatsConfig.CONFIG;
 import static berlin.yuna.natsserver.config.NatsConfig.NATS_BINARY_PATH;
 import static berlin.yuna.natsserver.config.NatsConfig.NATS_PROPERTY_FILE;
+import static berlin.yuna.natsserver.config.NatsOptions.natsBuilder;
 import static berlin.yuna.natsserver.junit.logic.NatsServer.getNatsServer;
 import static berlin.yuna.natsserver.junit.logic.NatsServer.getNatsServerBy;
 import static berlin.yuna.natsserver.junit.logic.NatsServer.getNatsServerByHost;
@@ -32,8 +35,11 @@ class NatsServerCoverageTest {
     void coverageTest() {
         assertThat(natsServer.getConfig(NATS_PROPERTY_FILE), is("invalid.file.path"));
         assertThat(natsServer.getConfig(NET), is(NET.defaultValue()));
-        assertThat(natsServer.getConfig(NATS_BINARY_PATH), is(nullValue()));
-        assertThat(natsServer.getConfig(NATS_BINARY_PATH, () -> "fallback"), is(equalTo("fallback")));
+        try (final Nats defaults = new Nats(natsBuilder().autostart(false).build())) {
+            assertThat(natsServer.getConfig(NATS_BINARY_PATH), is(defaults.getValue(NATS_BINARY_PATH)));
+        }
+        assertThat(natsServer.getConfig(CONFIG), is(nullValue()));
+        assertThat(natsServer.getConfig(CONFIG, () -> "fallback"), is(equalTo("fallback")));
         assertThat(natsServer.getTimeoutMs(), is(equalTo(10000L)));
         assertThat(natsServer.hashCode(), is(not(-1)));
         assertThat(natsServer, is(equalTo(natsServer)));
